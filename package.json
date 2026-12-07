@@ -10,6 +10,7 @@
     "fichas": "node --env-file=.env.local scripts/fichas.mjs"
   },
   "dependencies": {
+    "html-to-image": "^1.11.13",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
