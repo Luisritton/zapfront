@@ -20,6 +20,7 @@ export function calculateQuote(biz: BusinessConfig, input: QuoteInput): QuoteRes
   const type = input.cleaningType;
   const rule = p.base[type];
   if (!rule) return { ok: false, reason: `Unknown cleaning type: ${type}` };
+  if (rule.base <= 0) return { ok: false, reason: "This service is not offered. Hand off to the owner." };
   if (bedrooms > p.maxBedroomsAutoQuote) {
     return { ok: false, reason: "Home is above the auto-quote limit. The owner will send a custom quote." };
   }
