@@ -1,32 +1,24 @@
 // Baixa as fichas de cadastro enviadas pelo site e salva em ./fichas (fora do git).
-// Uso: npm run fichas   (precisa de KV_REST_API_URL e KV_REST_API_TOKEN no .env.local)
+// Uso: npm run fichas   (precisa de ADMIN_KEY no .env.local, a mesma chave cadastrada na Vercel)
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-if (!url || !token) {
-  console.error("Faltam KV_REST_API_URL / KV_REST_API_TOKEN no .env.local (rode: npx vercel env pull .env.local)");
+const key = process.env.ADMIN_KEY;
+const base = process.env.ZAPFRONT_URL || "https://zapfront.vercel.app";
+if (!key) {
+  console.error("Falta ADMIN_KEY no .env.local (a mesma chave cadastrada na Vercel).");
   process.exit(1);
 }
 
-async function cmd(args) {
-  const res = await fetch(url, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify(args),
-  });
-  if (!res.ok) throw new Error(`Erro ${res.status}`);
-  return (await res.json()).result;
+const res = await fetch(`${base}/api/admin/intakes`, { headers: { "x-admin-key": key } });
+if (!res.ok) {
+  console.error(`Erro ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  process.exit(1);
 }
-
-const ids = await cmd(["LRANGE", "intakes", 0, 99]);
+const { intakes } = await res.json();
 mkdirSync("fichas", { recursive: true });
-if (!ids.length) console.log("Nenhuma ficha ainda.");
-for (const id of ids) {
-  const raw = await cmd(["GET", `intake:${id}`]);
-  if (!raw) continue;
-  const rec = JSON.parse(raw);
-  writeFileSync(`fichas/${id}.json`, JSON.stringify(rec, null, 2));
+if (!intakes.length) console.log("Nenhuma ficha ainda.");
+for (const rec of intakes) {
+  writeFileSync(`fichas/${rec.id}.json`, JSON.stringify(rec, null, 2));
   const c = rec.intake.contact;
-  console.log(`• ${rec.intake.company.businessName} — ${c.ownerName} (${c.ownerPhone}) — ${rec.intake.submittedAt.slice(0, 10)}  →  fichas/${id}.json`);
+  console.log(`• ${rec.intake.company.businessName} — ${c.ownerName} (${c.ownerPhone}) — ${rec.intake.submittedAt.slice(0, 10)}  →  fichas/${rec.id}.json`);
 }
