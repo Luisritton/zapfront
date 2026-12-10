@@ -1,6 +1,16 @@
 import { demoBusiness } from "@/lib/business";
-import { runAgent, type ChatMessage } from "@/lib/agent";
+import { runAgent, type ChatMessage, type TakenSlot } from "@/lib/agent";
 import { rateLimit } from "@/lib/rate-limit";
+
+// Vem do navegador e entra no prompt: só aceita data, hora e status em formato conhecido.
+function parseTaken(value: unknown): TakenSlot[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 50).flatMap((t) =>
+    typeof t?.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && typeof t?.time === "string" && /^\d{2}:\d{2}$/.test(t.time)
+      ? [{ date: t.date, time: t.time, mine: t.mine === true, status: t.status === "confirmed" ? "confirmed" : "pending" } as TakenSlot]
+      : [],
+  );
+}
 
 export async function POST(request: Request) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
@@ -18,7 +28,7 @@ export async function POST(request: Request) {
   const clean = history
     .filter((m) => (m.role === "user" || m.role === "assistant") && typeof m.text === "string")
     .map((m) => ({ role: m.role, text: m.text.slice(0, 2000) }));
-  const taken = Array.isArray(body?.taken) ? body.taken.slice(0, 50) : [];
+  const taken = parseTaken(body?.taken);
 
   const result = await runAgent({
     biz: demoBusiness,

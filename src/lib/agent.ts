@@ -32,11 +32,19 @@ export type AgentEvent =
   | { type: "handoff"; reason: string; summary: string; notice: string }
   | { type: "quote"; total: number };
 
+// Horário ocupado. "mine" marca as reservas feitas pelo próprio cliente desta conversa.
+export interface TakenSlot {
+  date: string;
+  time: string;
+  mine?: boolean;
+  status?: Booking["status"];
+}
+
 export interface AgentContext {
   biz: BusinessConfig;
   history: ChatMessage[];
   channel: "web" | "whatsapp" | "sms";
-  taken: { date: string; time: string }[];
+  taken: TakenSlot[];
   startedFromMissedCall?: boolean;
 }
 
@@ -118,6 +126,7 @@ const toolDeclarations = [
 
 function systemPrompt(ctx: AgentContext) {
   const b = ctx.biz;
+  const mine = ctx.taken.filter((t) => t.mine);
   return `You are the AI front desk of ${b.name}, a home cleaning company in ${b.city}. Owner: ${b.ownerName}.
 Current local time: ${todayInfo(b)}. Channel: ${ctx.channel}.
 
@@ -136,6 +145,7 @@ RULES:
 - If book_cleaning returns status "pending": say the time is on hold for them and the team will send the confirmation here in a few minutes. Do NOT say it is confirmed.
 - If it returns status "confirmed": confirm the booking with date, time and total.
 - Once you have name, address with ZIP, slot and the customer agreed to the price, call book_cleaning right away (phone is optional).
+- If book_cleaning returns already_held: the time is already theirs. Tell them so; never say it was taken and never book another time.
 - If you don't know something, say the owner will confirm and call handoff_to_owner.
 - You are an AI assistant; if asked, say so honestly.
 ${b.neverDo.map((n) => `- ${n}`).join("\n")}
@@ -147,6 +157,7 @@ FAQ:
 ${b.faq.map((f) => `- Q: ${f.q} A: ${f.a}`).join("\n")}
 
 Service areas: ${b.serviceAreas.map((a) => a.label).join(", ")}.
+${mine.length ? `THIS CUSTOMER ALREADY HOLDS: ${mine.map((t) => `${t.date} ${t.time} (${t.status ?? "pending"})`).join(", ")}. These times are theirs: do not book them again. To change or cancel one, call handoff_to_owner.` : ""}
 ${ctx.channel !== "web" ? "Plain text only, no markdown." : "You may use short line breaks; no markdown headers or tables."}`;
 }
 
@@ -177,12 +188,16 @@ function runTool(name: string, args: Args, ctx: AgentContext, events: AgentEvent
           days: args.days as number | undefined,
           taken: ctx.taken,
         }).slice(0, 8),
+        already_held_by_this_customer: ctx.taken.filter((t) => t.mine),
       };
     case "book_cleaning": {
       const zipCheck = checkServiceArea(b, String(args.zip ?? ""));
       if (!zipCheck.served) return { ok: false, error: "ZIP outside service area. Offer to pass to the owner." };
       const date = String(args.date);
       const time = String(args.time);
+      // O modelo às vezes repete a chamada: o horário já é deste cliente, então não é "ocupado" nem vira outra reserva.
+      const held = ctx.taken.find((t) => t.mine && t.date === date && t.time === time);
+      if (held) return { ok: true, already_held: true, status: held.status ?? "pending", date, time };
       const open = listAvailableSlots(b, { fromDate: date, days: 1, taken: ctx.taken });
       if (!open.some((s) => s.time === time)) return { ok: false, error: "Slot not available. Call list_available_slots again." };
       const extras = ((args.extras as string[]) ?? []).filter((e): e is ExtraKey => e in b.pricing.extras);
@@ -213,7 +228,7 @@ function runTool(name: string, args: Args, ctx: AgentContext, events: AgentEvent
         notes: args.notes ? String(args.notes) : undefined,
         customerLanguage: String(args.customer_language ?? "en"),
       };
-      ctx.taken.push({ date, time });
+      ctx.taken.push({ date, time, mine: true, status: booking.status });
       events.push({ type: "booking", booking, notice: ownerNotice(b, { type: "booking", booking }) });
       return { ok: true, status: booking.status, booking };
     }

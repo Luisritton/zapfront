@@ -31,7 +31,7 @@ export default function DemoChat() {
   const [loading, setLoading] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
   const [entries, setEntries] = useState<Entry[]>([]);
-  const taken = useMemo(() => entries.map((e) => ({ date: e.date, time: e.time })), [entries]);
+  const taken = useMemo(() => entries.map((e) => ({ date: e.date, time: e.time, mine: Boolean(e.booking), status: e.booking?.status })), [entries]);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
