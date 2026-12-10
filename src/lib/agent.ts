@@ -157,7 +157,7 @@ FAQ:
 ${b.faq.map((f) => `- Q: ${f.q} A: ${f.a}`).join("\n")}
 
 Service areas: ${b.serviceAreas.map((a) => a.label).join(", ")}.
-${mine.length ? `THIS CUSTOMER ALREADY HOLDS: ${mine.map((t) => `${t.date} ${t.time} (${t.status ?? "pending"})`).join(", ")}. These times are theirs: do not book them again. To change or cancel one, call handoff_to_owner.` : ""}
+${mine.length ? `THIS CUSTOMER ALREADY HOLDS: ${mine.map((t) => `${t.date} ${t.time} (${t.status === "confirmed" ? "CONFIRMED by the team: say it is confirmed, not on hold" : "on hold, waiting for the team's confirmation"})`).join("; ")}. These times are theirs: do not book them again. To change or cancel one, call handoff_to_owner.` : ""}
 ${ctx.channel !== "web" ? "Plain text only, no markdown." : "You may use short line breaks; no markdown headers or tables."}`;
 }
 
