@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <a href="https://zapfront.vercel.app"><b>🔗 Demo ao vivo</b></a> ·
+  <a href="https://zapfront.vercel.app/?lang=pt"><b>🔗 Demo ao vivo</b></a> ·
   <a href="README.md">English</a> ·
   <b>Português</b>
 </p>
@@ -21,7 +21,7 @@
 
 Pequenas empresas de limpeza nos EUA perdem clientes novos porque ninguém consegue atender o telefone no meio de um serviço. Quem pede orçamento às 22h fecha com quem responder primeiro.
 
-Trabalhei como assistente virtual de empresas americanas de serviços residenciais fazendo exatamente isso: atender clientes, passar orçamentos e agendar. O ZapFront é a minha forma de automatizar esse trabalho.
+Trabalhei remotamente para empresas dos EUA, organizando escalas de equipes de limpeza e resolvendo problemas direto com os clientes. O ZapFront automatiza o primeiro contato com um cliente novo: o orçamento e o agendamento.
 
 ## Funcionalidades
 
@@ -75,6 +75,14 @@ flowchart LR
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Gemini API (function calling) · Upstash Redis · Vercel
 
+## Testes
+
+```bash
+npm test
+```
+
+Os testes cobrem o código que precisa estar certo: preços, horários livres e as validações do agendamento. Eles também simulam um modelo que tenta marcar um horário ocupado ou repete a mesma reserva. Não precisam de chave de API.
+
 ## Rodar localmente
 
 ```bash
@@ -96,6 +104,12 @@ Esta é uma demo funcional. O que vem a seguir:
 - [ ] Pedido de avaliação no Google depois de cada serviço
 - [ ] Recepcionista por voz
 - [ ] Painel para várias empresas
+
+## Como eu fiz
+
+O código foi escrito com ajuda de IA (Claude). Eu defini o problema e as regras, revisei o resultado e testei antes de publicar.
+
+O ZapFront é uma demonstração. Nenhuma empresa real usa ainda.
 
 ---
 

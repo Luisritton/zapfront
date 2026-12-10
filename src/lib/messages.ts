@@ -23,7 +23,7 @@ export function approvalMessage(biz: BusinessConfig, b: Booking) {
   const { day, hour } = prettyDate(b.date, b.time, l);
   const first = b.customerName.split(" ")[0];
   if (l === "es")
-    return `✅ ¡Confirmado, ${first}! Tu limpieza es el ${day} a las ${hour}. Total: $${b.total}. Te enviaremos un recordatorio el día anterior. ¡Gracias por elegir ${biz.name}!`;
+    return `✅ ¡Confirmado, ${first}! Tu limpieza es el ${day} a las ${hour.replace(/\.$/, "")}. Total: $${b.total}. Te enviaremos un recordatorio el día anterior. ¡Gracias por elegir ${biz.name}!`;
   if (l === "pt")
     return `✅ Confirmado, ${first}! Sua limpeza ficou para ${day} às ${hour}. Total: US$${b.total}. Mandamos um lembrete no dia anterior. Obrigado por escolher a ${biz.name}!`;
   return `✅ You're confirmed, ${first}! Your cleaning is on ${day} at ${hour}. Total: $${b.total}. We'll text you a reminder the day before. Thanks for choosing ${biz.name}!`;

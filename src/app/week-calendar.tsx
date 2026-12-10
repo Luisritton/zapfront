@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { demoBusiness } from "@/lib/business";
 import { listAvailableSlots } from "@/lib/scheduling";
+import { useUiLanguage } from "./use-ui-language";
 
 export type CalendarEntry = {
   date: string;
@@ -35,6 +36,7 @@ function useTodayKey(timezone: string) {
 }
 
 export default function WeekCalendar({ entries }: { entries: CalendarEntry[] }) {
+  const { language, t } = useUiLanguage();
   const biz = demoBusiness;
   const todayKey = useTodayKey(biz.timezone);
   const today = todayKey ? new Date(`${todayKey}T12:00:00Z`) : null;
@@ -52,10 +54,10 @@ export default function WeekCalendar({ entries }: { entries: CalendarEntry[] }) 
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm">
       <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-display text-base font-bold">📅 Agenda da semana</h3>
+        <h3 className="font-display text-base font-bold">{t.calendarTitle}</h3>
         <div className="flex gap-3 text-xs text-slate-brand">
-          <span>🟨 pendente</span>
-          <span>🟩 confirmado</span>
+          <span>🟨 {t.pending}</span>
+          <span>🟩 {t.confirmed}</span>
         </div>
       </div>
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -64,7 +66,7 @@ export default function WeekCalendar({ entries }: { entries: CalendarEntry[] }) 
           return (
             <div key={date}>
               <p className="mb-1 text-center text-xs font-semibold text-slate-600">
-                {d.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", timeZone: "UTC" })}
+                {d.toLocaleDateString(language === "pt" ? "pt-BR" : "en-US", { weekday: "short", timeZone: "UTC" })} {d.getUTCDate()}
               </p>
               <div className="space-y-1.5">
                 {biz.hours.slots.map((time) => {
@@ -77,7 +79,7 @@ export default function WeekCalendar({ entries }: { entries: CalendarEntry[] }) 
                       className={`rounded-lg border px-1.5 py-1 text-[11px] leading-tight transition-colors ${STYLE[status]}`}
                     >
                       <p className="font-semibold">{to12h(time)}</p>
-                      <p className="truncate">{e ? e.label : closed ? "fechado" : "livre"}</p>
+                      <p className="truncate">{e ? e.label : closed ? t.closed : t.free}</p>
                     </div>
                   );
                 })}
@@ -87,7 +89,7 @@ export default function WeekCalendar({ entries }: { entries: CalendarEntry[] }) 
         })}
       </div>
       <p className="mt-3 text-xs text-slate-brand">
-        No cliente real, essa agenda é o Google Agenda da própria empresa.
+        {t.calendarNote}
       </p>
     </div>
   );

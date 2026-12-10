@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Post1, Post2, Post4, Post5, Post7, Post8, Post9, ProfileAndHighlights } from "./cards";
 
@@ -14,7 +15,9 @@ function Row({ title, note, children }: { title: string; note?: string; children
   );
 }
 
+// Ferramenta interna: só abre no computador, com `npm run dev`. No site publicado, dá 404.
 export default function StudioPage() {
+  if (process.env.NODE_ENV === "production") notFound();
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8">
       <h1 className="font-display text-3xl font-bold">Estúdio de artes 🎨</h1>

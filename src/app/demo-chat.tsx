@@ -5,6 +5,7 @@ import type { Booking } from "@/lib/agent";
 import { demoBusiness } from "@/lib/business";
 import { approvalMessage, rejectionMessage } from "@/lib/messages";
 import { listAvailableSlots } from "@/lib/scheduling";
+import { useUiLanguage } from "./use-ui-language";
 import WeekCalendar, { type CalendarEntry } from "./week-calendar";
 
 type Msg = { role: "user" | "assistant"; text: string };
@@ -25,6 +26,7 @@ function nowTime() {
 }
 
 export default function DemoChat() {
+  const { t } = useUiLanguage();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [missedCall, setMissedCall] = useState(false);
   const [input, setInput] = useState("");
@@ -108,7 +110,7 @@ export default function DemoChat() {
         if (ev.type === "handoff") pushNotice(ev.notice);
       }
     } catch {
-      setMessages((m) => [...m, { role: "assistant", text: "Connection error. Please try again." }]);
+      setMessages((m) => [...m, { role: "assistant", text: t.connectionError }]);
     } finally {
       setLoading(false);
     }
@@ -118,21 +120,21 @@ export default function DemoChat() {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)] items-start">
       {/* Celular do cliente */}
       <div className="mx-auto w-full max-w-[420px]">
-        <p className="mb-2 text-sm font-medium text-slate-brand">📱 Celular do cliente</p>
+        <p className="mb-2 text-sm font-medium text-slate-brand">{t.customerPhone}</p>
         <div className="overflow-hidden rounded-[2rem] border-8 border-navy bg-white shadow-xl">
           <div className="flex items-center gap-3 bg-navy px-4 py-3 text-white">
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-zap font-display font-bold">PS</div>
             <div className="leading-tight">
               <p className="font-semibold">Palmetto Shine Cleaning</p>
-              <p className="text-xs text-white/70">{loading ? "digitando…" : "responde em segundos"}</p>
+              <p className="text-xs text-white/70">{loading ? t.typing : t.repliesFast}</p>
             </div>
           </div>
 
           <div ref={scrollRef} className="h-[480px] space-y-2 overflow-y-auto bg-[#efeae2] p-3">
             {messages.length === 0 && (
               <div className="space-y-2 pt-6 text-center text-sm text-slate-brand">
-                <p>Escreva como se fosse um cliente, em qualquer idioma.</p>
-                <p>Ou simule uma ligação perdida 👇</p>
+                <p>{t.emptyChat}</p>
+                <p>{t.emptyChatMissed}</p>
               </div>
             )}
             {messages.map((m, i) => (
@@ -164,10 +166,12 @@ export default function DemoChat() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Type a message…"
+              aria-label="Type a message"
               className="flex-1 rounded-full border border-slate-200 px-4 py-2 outline-none focus:border-zap"
             />
             <button
               disabled={loading || !input.trim()}
+              aria-label={t.send}
               className="rounded-full bg-zap px-4 font-semibold text-white disabled:opacity-40"
             >
               ➤
@@ -177,10 +181,10 @@ export default function DemoChat() {
 
         <div className="mt-4 flex flex-wrap gap-2">
           <button onClick={simulateMissedCall} className="rounded-full bg-navy px-4 py-2 text-sm font-semibold text-white">
-            📞 Simular ligação perdida
+            {t.simulateMissedCall}
           </button>
           <button onClick={reset} className="rounded-full border border-slate-300 px-4 py-2 text-sm">
-            ↺ Reiniciar
+            {t.restart}
           </button>
         </div>
         <div className="mt-3 space-y-2">
@@ -199,11 +203,11 @@ export default function DemoChat() {
 
       {/* Celular do dono */}
       <div>
-        <p className="mb-2 text-sm font-medium text-slate-brand">🔔 Celular da dona (Carla) — avisos em português</p>
+        <p className="mb-2 text-sm font-medium text-slate-brand">{t.ownerPhone}</p>
         <div className="min-h-[200px] space-y-3 rounded-2xl bg-navy p-4">
           {notices.length === 0 && (
             <p className="py-10 text-center text-sm text-white/60">
-              Quando a IA agendar uma limpeza ou precisar de você, o aviso aparece aqui.
+              {t.emptyOwner}
             </p>
           )}
           {notices.map((n) => (
@@ -219,13 +223,13 @@ export default function DemoChat() {
                     onClick={() => approve(n.bookingId!)}
                     className="flex-1 rounded-lg bg-zap py-2 text-sm font-semibold text-white hover:bg-zap-dark"
                   >
-                    ✅ Aprovar
+                    {t.approve}
                   </button>
                   <button
                     onClick={() => reject(n.bookingId!)}
                     className="flex-1 rounded-lg border border-slate-300 py-2 text-sm font-semibold hover:bg-slate-50"
                   >
-                    ❌ Recusar
+                    {t.reject}
                   </button>
                 </div>
               )}
@@ -238,14 +242,11 @@ export default function DemoChat() {
         </div>
 
         <div className="mt-6 rounded-2xl bg-white p-5 shadow-sm">
-          <h3 className="font-display text-lg font-bold">O que você está vendo</h3>
+          <h3 className="font-display text-lg font-bold">{t.whatYouSee}</h3>
           <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
-            <li>⚡ Responde em segundos, 24h por dia, até de madrugada</li>
-            <li>🌎 Fala inglês, espanhol e português, conforme o cliente</li>
-            <li>💵 Passa orçamento exato pela tabela de preços da empresa</li>
-            <li>📅 Segura o horário e a dona aprova com um toque (ou deixa no automático)</li>
-            <li>🙋 Passa para a dona o que foge das regras (desconto, reclamação, casa grande)</li>
-            <li>⭐ Depois da limpeza, pede avaliação no Google</li>
+            {t.features.map((feature) => (
+              <li key={feature}>{feature}</li>
+            ))}
           </ul>
         </div>
       </div>

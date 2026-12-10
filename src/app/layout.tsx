@@ -7,7 +7,7 @@ const poppins = Poppins({ variable: "--font-poppins", subsets: ["latin"], weight
 
 export const metadata: Metadata = {
   title: "ZapFront — AI front desk for home-service businesses",
-  description: "Answer every customer in seconds, in English, Spanish and Portuguese. Quotes, booking and Google reviews on autopilot.",
+  description: "Answer every customer in seconds, in English, Spanish and Portuguese. Quotes and bookings, with the owner in control. Working demo.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

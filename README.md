@@ -8,9 +8,13 @@
 </p>
 
 <p align="center">
-  <a href="https://zapfront.vercel.app"><b>🔗 Live demo</b></a> ·
+  <a href="https://zapfront.vercel.app/?lang=en"><b>🔗 Live demo</b></a> ·
   <b>English</b> ·
   <a href="README.pt-BR.md">Português</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Luisritton/zapfront/actions/workflows/tests.yml"><img src="https://github.com/Luisritton/zapfront/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
 </p>
 
 ![A customer books a deep cleaning in English while the owner gets an approval request in Portuguese](docs/screenshots/booking-approval.png)
@@ -21,7 +25,7 @@
 
 Small cleaning companies in the US lose new customers because nobody can answer the phone in the middle of a job. Someone who asks for a quote at 10 pm books with whoever replies first.
 
-I worked as a virtual assistant for US home-service companies, doing exactly this job: answering customers, quoting and scheduling. ZapFront is my take on automating it.
+I worked remotely for US-based companies, scheduling cleaning crews and solving problems directly with their clients. ZapFront automates the first contact with a new customer: the quote and the booking.
 
 ## Features
 
@@ -75,6 +79,14 @@ flowchart LR
 
 Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Gemini API (function calling) · Upstash Redis · Vercel
 
+## Tests
+
+```bash
+npm test
+```
+
+The tests cover the code that must be right: prices, open time slots and the booking checks. They also simulate a model that tries to book a taken slot or repeats the same booking. No API key is needed.
+
 ## Run locally
 
 ```bash
@@ -96,6 +108,12 @@ This is a working demo. Next steps:
 - [ ] Google review requests after each job
 - [ ] Voice receptionist
 - [ ] Multi-tenant dashboard
+
+## How I built it
+
+The code was written with AI assistance (Claude). I defined the problem and the rules, reviewed the output and tested it before publishing.
+
+ZapFront is a demo. No real company uses it yet.
 
 ---
 
